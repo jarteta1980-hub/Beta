@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Verb Master A1</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #27ae60;
+            --accent: #e67e22;
+            --light: #f4f7f6;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--light); margin: 0; display: flex; flex-direction: column; align-items: center; }
+        
+        /* Navigation */
+        nav { width: 100%; background: var(--primary); padding: 1rem; text-align: center; color: white; }
+        .btn-container { margin: 20px; }
+        button { padding: 12px 24px; font-size: 1rem; cursor: pointer; border: none; border-radius: 5px; transition: 0.3s; margin: 5px; }
+        .btn-learn { background: var(--secondary); color: white; }
+        .btn-practice { background: var(--accent); color: white; }
+
+        /* Container */
+        #app-container { width: 90%; max-width: 800px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-bottom: 50px; }
+        .hidden { display: none; }
+
+        /* Practice Area */
+        .question-card { text-align: center; }
+        .question-text { font-size: 1.5rem; margin-bottom: 20px; }
+        input[type="text"] { padding: 10px; font-size: 1.2rem; width: 60%; border: 2px solid #ddd; border-radius: 5px; }
+        .feedback { margin-top: 15px; font-weight: bold; font-size: 1.2rem; }
+        .correct { color: var(--secondary); }
+        .incorrect { color: #c0392b; }
+        .score-board { font-size: 1rem; color: #7f8c8d; margin-bottom: 10px; }
+
+        /* Theory Area */
+        .slide { text-align: center; line-height: 1.6; }
+        .rule-box { background: #e8f4fd; padding: 15px; border-left: 5px solid #3498db; margin: 10px 0; text-align: left; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h1><i class="fas fa-puzzle-piece"></i> Mastering English Verbs (A1)</h1>
+</nav>
+
+<div class="btn-container">
+    <button class="btn-learn" onclick="showSection('learn')"><i class="fas fa-book-open"></i> Learn Theory</button>
+    <button class="btn-practice" onclick="showSection('practice')"><i class="fas fa-edit"></i> Practice (50 Exercises)</button>
+</div>
+
+<div id="app-container">
+    <!-- THEORY SECTION -->
+    <div id="learn-section" class="slide">
+        <h2>Grammar Guide</h2>
+        <div class="rule-box">
+            <strong>1. The Golden Rule:</strong> Add <b>-S</b> to the verb when the subject is <i>He, She, or It</i>. <br>
+            <small>Example: I play -> He play<b>s</b></small>
+        </div>
+        <div class="rule-box">
+            <strong>2. Spelling Exceptions:</strong> <br>
+            - Ends in -o, -sh, -ch, -x: Add <b>-es</b> (Go -> Go<b>es</b>)<br>
+            - Consonant + Y: Change to <b>-ies</b> (Study -> Stud<b>ies</b>)
+        </div>
+        <div class="rule-box">
+            <strong>3. The Rebels (Modals):</strong> <b>Can</b> and <b>Would</b> NEVER change. <br>
+            <small>Example: She <b>can</b> speak English. (No 'S')</small>
+        </div>
+        <p><i>Read through the slides above, then hit the "Practice" button!</i></p>
+    </div>
+
+    <!-- PRACTICE SECTION -->
+    <div id="practice-section" class="hidden question-card">
+        <div class="score-board">Exercise <span id="q-num">1</span> of 50 | Score: <span id="score">0</span></div>
+        <div id="exercise-content">
+            <p class="question-text" id="prompt">Loading...</p>
+            <input type="text" id="answer" placeholder="Type your answer here..." autocomplete="off">
+            <br><br>
+            <button class="btn-learn" onclick="checkAnswer()">Submit Answer</button>
+            <div id="feedback" class="feedback"></div>
+        </div>
+        <div id="final-results" class="hidden">
+            <h2>🎉 Mission Accomplished!</h2>
+            <p id="final-score-text"></p>
+            <button class="btn-practice" onclick="location.reload()">Restart</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Database of 50 Exercises
+    const exercises = [
+        { q: "She _______ (play) tennis.", a: "plays" },
+        { q: "I _______ (have) a car.", a: "have" },
+        { q: "He _______ (watch) TV.", a: "watches" },
+        { q: "We _______ (go) to the park.", a: "go" },
+        { q: "It _______ (be) a hot day.", a: "is" },
+        { q: "They _______ (live) in Mexico.", a: "live" },
+        { q: "You _______ (do) a great job.", a: "do" },
+        { q: "The dog _______ (come) here.", a: "comes" },
+        { q: "Maria _______ (speak) fast.", a: "speaks" },
+        { q: "I _______ (like) music.", a: "like" },
+        { q: "He _______ (hate) waiting.", a: "hates" },
+        { q: "We _______ (can) read.", a: "can" },
+        { q: "She _______ (would) like tea.", a: "would" },
+        { q: "John _______ (look) happy.", a: "looks" },
+        { q: "They _______ (say) hello.", a: "say" },
+        { q: "It _______ (do) not work.", a: "does" },
+        { q: "You _______ (talk) loudly.", a: "talk" },
+        { q: "I _______ (love) to travel.", a: "love" },
+        { q: "He _______ (laugh) all the time.", a: "laughs" },
+        { q: "We _______ (be) ready.", a: "are" },
+        { q: "Translate: Yo soy", a: "I am" },
+        { q: "Translate: Él tiene", a: "He has" },
+        { q: "Translate: Nosotros podemos", a: "We can" },
+        { q: "She _______ (go) to school.", a: "goes" },
+        { q: "He can _______ (run) fast.", a: "run" }, // Modal test
+        { q: "It _______ (have) four legs.", a: "has" },
+        { q: "They _______ (watch) a movie.", a: "watch" },
+        { q: "The bird _______ (fly). (Hint: fly -> ?)", a: "flies" },
+        { q: "He _______ (study) English.", a: "studies" },
+        { q: "We _______ (play) soccer.", a: "play" },
+        { q: "I _______ (be) happy.", a: "am" },
+        { q: "She _______ (like) apples.", a: "likes" },
+        { q: "You _______ (be) a student.", a: "are" },
+        { q: "It _______ (be) a cat.", a: "is" },
+        { q: "He _______ (say) goodbye.", a: "says" },
+        { q: "Translate: Ellos van", a: "They go" },
+        { q: "Translate: Tú haces", a: "You do" },
+        { q: "Translate: Ella mira", a: "She looks" },
+        { q: "I _______ (speak) Spanish.", a: "speak" },
+        { q: "He _______ (do) his homework.", a: "does" },
+        { q: "She _______ (love) reading.", a: "loves" },
+        { q: "We would _______ (like) pizza.", a: "like" },
+        { q: "The cat _______ (live) inside.", a: "lives" },
+        { q: "You _______ (speak) English.", a: "speak" },
+        { q: "He _______ (hate) onions.", a: "hates" },
+        { q: "They _______ (talk) a lot.", a: "talk" },
+        { q: "I _______ (look) at the map.", a: "look" },
+        { q: "She _______ (live) in Spain.", a: "lives" },
+        { q: "He _______ (laugh) loud.", a: "laughs" },
+        { q: "We _______ (can) go now.", a: "can" }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function showSection(section) {
+        document.getElementById('learn-section').classList.add('hidden');
+        document.getElementById('practice-section').classList.add('hidden');
+        document.getElementById(section + '-section').classList.remove('hidden');
+        if(section === 'practice') loadQuestion();
+    }
+
+    function loadQuestion() {
+        if (currentQuestion < exercises.length) {
+            document.getElementById('q-num').innerText = currentQuestion + 1;
+            document.getElementById('prompt').innerText = exercises[currentQuestion].q;
+            document.getElementById('answer').value = "";
+            document.getElementById('feedback').innerText = "";
+        } else {
+            showResults();
+        }
+    }
+
+    function checkAnswer() {
+        let userAns = document.getElementById('answer').value.trim().toLowerCase();
+        let correctAns = exercises[currentQuestion].a.toLowerCase();
+        let fb = document.getElementById('feedback');
+
+        if (userAns === correctAns) {
+            fb.innerText = "Correct! 🌟";
+            fb.className = "feedback correct";
+            score++;
+            document.getElementById('score').innerText = score;
+            setTimeout(nextQuestion, 1000);
+        } else {
+            fb.innerText = "Incorrect. The correct answer was: " + correctAns;
+            fb.className = "feedback incorrect";
+            setTimeout(nextQuestion, 2500);
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        loadQuestion();
+    }
+
+    function showResults() {
+        document.getElementById('exercise-content').classList.add('hidden');
+        document.getElementById('final-results').classList.remove('hidden');
+        document.getElementById('final-score-text').innerText = `You got ${score} out of 50 correct!`;
+    }
+</script>
+
+</body>
+</html>
